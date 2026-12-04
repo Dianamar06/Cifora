@@ -10,7 +10,7 @@ import { AppEnvironment } from './environment.model';
 export const environment: AppEnvironment = {
   production: false,
   firebase: {
-    apiKey: 'AIzaSyDlgrRg5DvZCxAKG49eFyeax3o-fW3geEA', // <-- Tu apiKey de Firebase
+    apiKey: 'AIzaSyCpzyNGdrSz2uOOgPpFWjZweHJPAQWZaoE', // <-- Tu apiKey de Firebase
     authDomain: 'cotizador-ejecutivo.firebaseapp.com', // <-- Tu authDomain
     projectId: 'cotizador-ejecutivo', // <-- Tu projectId
     storageBucket: 'cotizador-ejecutivo.firebasestorage.app', // <-- Tu storageBucket
