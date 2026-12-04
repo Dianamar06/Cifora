@@ -1,0 +1,137 @@
+<section
+  [appFormAmberOrbit]="conceptosArray"
+  [@reutilizarEnEditor]="reutilizadaTrigger()"
+  class="bg-surface border border-border-warm rounded-xl p-6 shadow-xs"
+  aria-labelledby="conceptos-section-title"
+>
+  <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-border-warm">
+    <div class="flex items-center gap-2.5">
+      <span
+        class="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-canvas border border-border-warm text-[11px] font-bold text-ink-muted tabular-nums"
+      >
+        02
+      </span>
+      <h2 id="conceptos-section-title" class="text-sm font-bold text-ink">
+        Conceptos y Servicios
+      </h2>
+    </div>
+
+    <span class="text-xs font-medium text-ink-muted tabular-nums">
+      {{ conceptosArray.length }} {{ conceptosArray.length === 1 ? 'concepto' : 'conceptos' }}
+    </span>
+  </div>
+
+  <div class="overflow-x-auto overflow-y-hidden -mx-2 px-2">
+    <table class="w-full border-collapse min-w-[620px]">
+      <thead>
+        <tr class="border-b border-border-warm text-left text-xs font-medium text-ink-muted">
+          <th class="pb-3 pr-3">Descripción</th>
+          <th class="pb-3 pr-3 w-24 text-center">Cantidad</th>
+          <th class="pb-3 pr-3 w-36 text-right">Precio Unitario ($)</th>
+          <th class="pb-3 pr-3 w-32 text-right">Importe ($)</th>
+          <th class="pb-3 w-10 text-center">
+            <span class="sr-only">Acción</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border-warm/70">
+        @for (control of conceptosArray.controls; track control; let idx = $index) {
+          <tr
+            [formGroup]="control"
+            @filaConcepto
+            [appDeslizarEliminar]="conceptosArray.length > 1"
+            (deslizarEliminar)="eliminarConcepto.emit(idx)"
+            [class.cursor-grab]="conceptosArray.length > 1"
+            [class.active:cursor-grabbing]="conceptosArray.length > 1"
+            class="concepto-row align-top transition-colors"
+          >
+            <td class="py-3.5 pr-3">
+              <input
+                type="text"
+                formControlName="descripcion"
+                [attr.aria-label]="'Descripción del concepto ' + (idx + 1)"
+                placeholder="Ej. Diseño de identidad visual"
+                class="w-full rounded-lg border border-border-warm bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+                [class.border-danger]="esInvalido(control, 'descripcion')"
+              />
+              @if (esInvalido(control, 'descripcion')) {
+                <p class="mt-1 text-xs text-danger">Describe el producto o servicio (mín. 2 caracteres).</p>
+              }
+            </td>
+
+            <td class="py-3.5 pr-3">
+              <input
+                type="number"
+                step="any"
+                min="0.01"
+                formControlName="cantidad"
+                [attr.aria-label]="'Cantidad del concepto ' + (idx + 1)"
+                class="w-full rounded-lg border border-border-warm bg-surface px-3 py-2 text-sm text-center text-ink tabular-nums focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+                [class.border-danger]="esInvalido(control, 'cantidad')"
+              />
+              @if (esInvalido(control, 'cantidad')) {
+                <p class="mt-1 text-xs text-danger text-center">Mín. 0.01</p>
+              }
+            </td>
+
+            <td class="py-3.5 pr-3">
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                formControlName="precioUnitario"
+                [attr.aria-label]="'Precio unitario del concepto ' + (idx + 1)"
+                class="w-full rounded-lg border border-border-warm bg-surface px-3 py-2 text-sm text-right text-ink tabular-nums focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+                [class.border-danger]="esInvalido(control, 'precioUnitario')"
+              />
+              @if (esInvalido(control, 'precioUnitario')) {
+                <p class="mt-1 text-xs text-danger text-right">Debe ser &ge; 0</p>
+              }
+            </td>
+
+            <td class="py-3.5 pr-3 text-right pt-5">
+              <span class="text-sm font-bold text-ink tabular-nums">
+                {{
+                  control.controls.cantidad.value
+                    | importeConcepto: control.controls.precioUnitario.value
+                    | currency: 'MXN' : 'symbol-narrow' : '1.2-2'
+                }}
+              </span>
+            </td>
+
+            <td class="py-3.5 text-center pt-4">
+              <button
+                type="button"
+                (click)="eliminarConcepto.emit(idx)"
+                [disabled]="conceptosArray.length <= 1"
+                [attr.aria-label]="'Eliminar fila ' + (idx + 1)"
+                [title]="
+                  conceptosArray.length <= 1
+                    ? 'Debe existir al menos un concepto'
+                    : 'Eliminar concepto'
+                "
+                class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-danger hover:bg-danger/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                  />
+                </svg>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <button
+    type="button"
+    (click)="agregarConcepto.emit()"
+    class="mt-4 w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border border-dashed border-border-warm bg-canvas/50 text-xs font-semibold text-ink-muted hover:text-accent-primary hover:border-accent-primary/60 hover:bg-accent-primary/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary transition-colors cursor-pointer"
+  >
+    <span>+ Agregar producto o servicio</span>
+  </button>
+</section>

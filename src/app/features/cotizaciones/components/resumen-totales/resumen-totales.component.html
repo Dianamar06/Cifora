@@ -1,0 +1,155 @@
+<div class="space-y-4 lg:sticky lg:top-24">
+  <aside
+    class="bg-surface border border-border-warm border-t-4 border-t-accent-primary rounded-xl p-6 shadow-xs"
+    aria-labelledby="resumen-section-title"
+  >
+    <div class="pb-4 mb-5 border-b border-border-warm">
+      <h2 id="resumen-section-title" class="text-base font-bold text-ink">Resumen Financiero</h2>
+      <p class="text-xs text-ink-muted mt-0.5">Todos los importes en pesos mexicanos.</p>
+    </div>
+
+    <!-- Desglose Monetario -->
+    <dl class="space-y-4 text-sm">
+      <div class="flex items-center justify-between">
+        <dt class="text-ink-muted">Subtotal</dt>
+        <dd class="font-semibold text-ink tabular-nums">
+          {{ totales().subtotal | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+        </dd>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <dt class="flex items-center gap-2.5 text-ink">
+          <button
+            type="button"
+            role="switch"
+            aria-label="Aplicar IVA 16%"
+            [attr.aria-checked]="tasaIva() === 0.16"
+            (click)="toggleIva()"
+            class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-1 cursor-pointer"
+            [class.bg-accent-secondary]="tasaIva() === 0.16"
+            [class.bg-border-warm]="tasaIva() !== 0.16"
+          >
+            <span
+              class="inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform duration-300 ease-out"
+              [class.translate-x-4]="tasaIva() === 0.16"
+              [class.translate-x-1]="tasaIva() !== 0.16"
+            ></span>
+          </button>
+          <span class="font-medium text-ink">
+            IVA ({{ tasaIva() === 0.16 ? '16%' : '0%' }})
+          </span>
+        </dt>
+        <dd class="font-semibold text-ink tabular-nums">
+          {{ totales().iva | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+        </dd>
+      </div>
+
+      <div class="pt-4 mt-2 border-t border-border-warm">
+        <div class="flex items-center justify-between mb-1">
+          <dt class="text-xs font-semibold text-ink-muted">Total Neto</dt>
+          <span class="text-[11px] font-medium uppercase tracking-wider text-ink-muted">MXN</span>
+        </div>
+        <dd
+          [@totalNetoPulse]="totales().total"
+          class="text-3xl font-extrabold text-ink tracking-tight tabular-nums origin-left"
+        >
+          {{ totales().total | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+        </dd>
+      </div>
+    </dl>
+
+    <!-- Acciones -->
+    <div class="mt-6 space-y-2.5">
+      <button
+        type="button"
+        (click)="descargarPdf.emit()"
+        [disabled]="exportando() || guardando()"
+        class="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-accent-primary hover:bg-accent-primary-hover hover:-translate-y-0.5 hover:shadow-md text-white font-semibold text-sm shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+      >
+        @if (exportando()) {
+          <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
+          </svg>
+          <span>Generando PDF...</span>
+        } @else {
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            />
+          </svg>
+          <span>Descargar Cotización en PDF</span>
+        }
+      </button>
+
+      <button
+        type="button"
+        (click)="guardarCotizacion.emit()"
+        [disabled]="guardando() || exportando()"
+        class="w-full flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-accent-secondary hover:bg-accent-secondary-hover hover:-translate-y-0.5 hover:shadow-md text-white font-semibold text-sm shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+      >
+        @if (guardando()) {
+          <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
+          </svg>
+          <span>Guardando...</span>
+        } @else {
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>Guardar Cotización</span>
+        }
+      </button>
+
+      <button
+        type="button"
+        (click)="limpiarCotizacion.emit()"
+        [disabled]="exportando() || guardando()"
+        class="w-full flex items-center justify-center gap-1.5 py-2 text-xs font-medium text-ink-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+          />
+        </svg>
+        <span>Limpiar</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="rounded-xl border border-border-warm bg-surface/70 px-5 py-4 flex items-start gap-3">
+    <svg
+      class="w-4 h-4 text-ink-muted shrink-0 mt-0.5"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+      />
+    </svg>
+    <div class="text-xs leading-relaxed">
+      <p class="font-semibold text-ink">Tu propuesta, lista para compartir</p>
+      <p class="text-ink-muted mt-0.5">
+        Descarga un PDF con los datos de tu cliente, el desglose y el total. Claro y profesional.
+      </p>
+    </div>
+  </div>
+</div>

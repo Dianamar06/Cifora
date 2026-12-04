@@ -1,0 +1,390 @@
+<main @loginEnter class="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-canvas text-ink">
+  <!-- Panel Izquierdo: Editorial Oscuro (#1C1917) -->
+  <section
+    class="relative hidden lg:flex flex-col justify-between bg-[#1C1917] text-white p-12 xl:p-16 overflow-hidden"
+    aria-label="Presentación de Cifora"
+  >
+    <div
+      class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full border border-white/5"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="pointer-events-none absolute -bottom-32 -left-20 w-[28rem] h-[28rem] rounded-full border border-white/5"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Marca -->
+    <div class="relative z-10 flex items-center gap-3">
+      <app-cifora-logo svgClass="w-9 h-9 text-accent-primary" />
+      <span class="text-xl font-bold tracking-tight">Cifora</span>
+    </div>
+
+    <!-- Contenido central -->
+    <div class="relative z-10 max-w-lg my-auto py-10 anim-login">
+      <span
+        class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-accent-primary/15 text-accent-primary border border-accent-primary/30 mb-6"
+      >
+        Menos administración, más negocio.
+      </span>
+
+      <h1 class="text-4xl xl:text-5xl font-bold tracking-tight leading-[1.1] text-white mb-4">
+        Cotizaciones que<br />cierran tratos
+      </h1>
+
+      <p class="text-sm xl:text-base text-[#A8A29E] leading-relaxed mb-10 max-w-md">
+        De una buena propuesta a tu próximo gran cliente. Cotiza con claridad, comparte con
+        confianza.
+      </p>
+
+      <div class="rounded-xl bg-[#26221F] border border-white/10 p-6 shadow-lg">
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <span class="text-[10px] font-semibold uppercase tracking-widest text-[#A8A29E]">
+            Una propuesta. Todo en orden.
+          </span>
+          <span
+            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent-secondary/20 text-[#2DD4BF] border border-accent-secondary/30"
+          >
+            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            Lista para enviar
+          </span>
+        </div>
+
+        <div class="flex items-baseline justify-between gap-4 mb-1">
+          <span class="text-lg font-bold text-white">Estudio Norte</span>
+          <span class="text-2xl font-extrabold text-white tabular-nums">$37,120.00</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-4 text-xs text-[#A8A29E] pb-5 border-b border-white/10">
+          <span class="tabular-nums">COT-2026-042 · Consultoría estratégica</span>
+          <span>MXN · IVA incluido</span>
+        </div>
+
+        <ul class="pt-4 grid grid-cols-3 gap-2 text-xs text-[#D6D3D1]">
+          <li class="flex items-center gap-1.5">
+            <span class="text-accent-primary font-bold">✓</span>
+            <span>Cálculo preciso</span>
+          </li>
+          <li class="flex items-center gap-1.5">
+            <span class="text-accent-primary font-bold">✓</span>
+            <span>PDF al instante</span>
+          </li>
+          <li class="flex items-center gap-1.5">
+            <span class="text-accent-primary font-bold">✓</span>
+            <span>Sin complicaciones</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="relative z-10 text-[11px] font-semibold uppercase tracking-widest text-[#78716C]">
+      Hecho para quienes hacen crecer su negocio.
+    </p>
+  </section>
+
+  <!-- Panel Derecho: Autenticación Dual (#FAF9F6) -->
+  <section
+    class="flex flex-col justify-center items-center px-4 sm:px-8 py-10 bg-canvas"
+    aria-labelledby="login-heading"
+  >
+    <div class="flex lg:hidden items-center gap-2.5 mb-6">
+      <app-cifora-logo svgClass="w-9 h-9 text-ink" />
+      <span class="text-xl font-bold tracking-tight text-ink">Cifora</span>
+    </div>
+
+    <div class="w-full max-w-md bg-surface border border-border-warm rounded-xl shadow-sm p-7 sm:p-9 anim-login">
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <app-cifora-logo svgClass="w-9 h-9 text-ink" />
+
+        <span
+          class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-accent-secondary/10 text-accent-secondary border border-accent-secondary/20"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-accent-secondary"></span>
+          Acceso seguro
+        </span>
+      </div>
+
+      <h1 id="login-heading" class="text-2xl font-bold tracking-tight text-ink leading-tight mb-1.5">
+        Tu próximo trato empieza aquí.
+      </h1>
+      <p class="text-sm text-ink-muted leading-relaxed mb-6">
+        Accede a tu espacio de cotizaciones con correo o tu cuenta de Google.
+      </p>
+
+      <!-- Pestañas Iniciar Sesión / Crear Cuenta -->
+      <div
+        class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-canvas border border-border-warm mb-6"
+        role="tablist"
+        aria-label="Modo de autenticación"
+      >
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="modo() === 'login'"
+          (click)="cambiarModo('login')"
+          class="py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+          [class.bg-surface]="modo() === 'login'"
+          [class.text-ink]="modo() === 'login'"
+          [class.shadow-xs]="modo() === 'login'"
+          [class.text-ink-muted]="modo() !== 'login'"
+          [class.hover:text-ink]="modo() !== 'login'"
+        >
+          Iniciar Sesión
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="modo() === 'registro'"
+          (click)="cambiarModo('registro')"
+          class="py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+          [class.bg-surface]="modo() === 'registro'"
+          [class.text-ink]="modo() === 'registro'"
+          [class.shadow-xs]="modo() === 'registro'"
+          [class.text-ink-muted]="modo() !== 'registro'"
+          [class.hover:text-ink]="modo() !== 'registro'"
+        >
+          Crear Cuenta
+        </button>
+      </div>
+
+      @if (sessionTimeout.motivoCierreInactividad()) {
+        <div
+          role="status"
+          class="mb-5 rounded-xl border border-accent-primary/30 bg-accent-primary/10 px-4 py-3 text-xs text-ink flex items-start justify-between gap-2.5"
+        >
+          <p class="leading-relaxed">
+            Tu sesión se cerró automáticamente tras un periodo de inactividad. Inicia sesión nuevamente para continuar.
+          </p>
+          <button
+            type="button"
+            (click)="sessionTimeout.limpiarMotivoCierre()"
+            class="text-ink-muted hover:text-ink font-semibold shrink-0 cursor-pointer"
+            aria-label="Cerrar aviso"
+          >
+            ✕
+          </button>
+        </div>
+      }
+
+      @if (authState.error(); as mensajeError) {
+        <div
+          role="alert"
+          class="mb-5 rounded-xl border border-danger/25 bg-danger/5 px-4 py-3 text-xs text-danger flex items-start gap-2.5"
+        >
+          <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18.5h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z"
+            />
+          </svg>
+          <p class="flex-1 font-medium leading-snug">{{ mensajeError }}</p>
+          <button
+            type="button"
+            (click)="authState.limpiarError()"
+            class="text-danger/70 hover:text-danger font-semibold cursor-pointer"
+            aria-label="Cerrar mensaje de error"
+          >
+            Cerrar
+          </button>
+        </div>
+      }
+
+      @if (modo() === 'login') {
+        <form
+          @authTabTransition
+          [formGroup]="loginForm"
+          (ngSubmit)="onLoginSubmit()"
+          class="space-y-4"
+          novalidate
+        >
+          <div>
+            <label for="login-correo" class="block text-xs font-medium text-ink-muted mb-1">
+              Correo electrónico
+            </label>
+            <input
+              id="login-correo"
+              type="email"
+              formControlName="correo"
+              autocomplete="email"
+              placeholder="nombre@empresa.com"
+              class="w-full rounded-lg border border-border-warm bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+              [class.border-danger]="esCampoLoginInvalido('correo')"
+            />
+            @if (esCampoLoginInvalido('correo')) {
+              <p class="mt-1 text-xs text-danger">Ingresa un correo electrónico válido.</p>
+            }
+          </div>
+
+          <div>
+            <label for="login-contrasena" class="block text-xs font-medium text-ink-muted mb-1">
+              Contraseña
+            </label>
+            <input
+              id="login-contrasena"
+              type="password"
+              formControlName="contrasena"
+              autocomplete="current-password"
+              placeholder="Mínimo 6 caracteres"
+              class="w-full rounded-lg border border-border-warm bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+              [class.border-danger]="esCampoLoginInvalido('contrasena')"
+            />
+            @if (esCampoLoginInvalido('contrasena')) {
+              <p class="mt-1 text-xs text-danger">La contraseña debe tener al menos 6 caracteres.</p>
+            }
+          </div>
+
+          <button
+            type="submit"
+            [disabled]="authState.cargando()"
+            class="w-full py-2.5 px-4 rounded-lg bg-accent-primary hover:bg-accent-primary-hover text-white font-semibold text-sm shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 transition-colors disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+          >
+            {{ authState.cargando() ? 'Ingresando...' : 'Iniciar Sesión' }}
+          </button>
+        </form>
+      } @else {
+        <form
+          @authTabTransition
+          [formGroup]="registroForm"
+          (ngSubmit)="onRegistroSubmit()"
+          class="space-y-3.5"
+          novalidate
+        >
+          <div>
+            <label for="reg-nombre" class="block text-xs font-medium text-ink-muted mb-1">
+              Nombre completo
+            </label>
+            <input
+              id="reg-nombre"
+              type="text"
+              formControlName="nombre"
+              autocomplete="name"
+              placeholder="Ej. Mariana López"
+              class="w-full rounded-lg border border-border-warm bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+              [class.border-danger]="esCampoRegistroInvalido('nombre')"
+            />
+            @if (esCampoRegistroInvalido('nombre')) {
+              <p class="mt-1 text-xs text-danger">Ingresa tu nombre (mínimo 2 caracteres).</p>
+            }
+          </div>
+
+          <div>
+            <label for="reg-correo" class="block text-xs font-medium text-ink-muted mb-1">
+              Correo electrónico
+            </label>
+            <input
+              id="reg-correo"
+              type="email"
+              formControlName="correo"
+              autocomplete="email"
+              placeholder="nombre@empresa.com"
+              class="w-full rounded-lg border border-border-warm bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+              [class.border-danger]="esCampoRegistroInvalido('correo')"
+            />
+            @if (esCampoRegistroInvalido('correo')) {
+              <p class="mt-1 text-xs text-danger">Ingresa un correo electrónico válido.</p>
+            }
+          </div>
+
+          <div>
+            <label for="reg-contrasena" class="block text-xs font-medium text-ink-muted mb-1">
+              Contraseña
+            </label>
+            <input
+              id="reg-contrasena"
+              type="password"
+              formControlName="contrasena"
+              autocomplete="new-password"
+              placeholder="Mínimo 6 caracteres"
+              class="w-full rounded-lg border border-border-warm bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+              [class.border-danger]="esCampoRegistroInvalido('contrasena')"
+            />
+            @if (esCampoRegistroInvalido('contrasena')) {
+              <p class="mt-1 text-xs text-danger">La contraseña debe tener al menos 6 caracteres.</p>
+            }
+          </div>
+
+          <div>
+            <label for="reg-confirmar" class="block text-xs font-medium text-ink-muted mb-1">
+              Confirmar contraseña
+            </label>
+            <input
+              id="reg-confirmar"
+              type="password"
+              formControlName="confirmarContrasena"
+              autocomplete="new-password"
+              placeholder="Repite tu contraseña"
+              class="w-full rounded-lg border border-border-warm bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+              [class.border-danger]="esCampoRegistroInvalido('confirmarContrasena') || mostrarErrorCoincidencia()"
+            />
+            @if (esCampoRegistroInvalido('confirmarContrasena')) {
+              <p class="mt-1 text-xs text-danger">Confirma tu contraseña.</p>
+            } @else if (mostrarErrorCoincidencia()) {
+              <p class="mt-1 text-xs text-danger">Las contraseñas no coinciden.</p>
+            }
+          </div>
+
+          <button
+            type="submit"
+            [disabled]="authState.cargando()"
+            class="w-full py-2.5 px-4 rounded-lg bg-accent-secondary hover:bg-accent-secondary-hover text-white font-semibold text-sm shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 transition-colors disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+          >
+            {{ authState.cargando() ? 'Creando cuenta...' : 'Crear Cuenta' }}
+          </button>
+        </form>
+      }
+
+      <!-- Divisor -->
+      <div class="relative my-5 flex items-center">
+        <div class="flex-grow border-t border-border-warm"></div>
+        <span class="mx-3 shrink text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+          o continúa con
+        </span>
+        <div class="flex-grow border-t border-border-warm"></div>
+      </div>
+
+      <!-- Botón oficial de Google -->
+      <button
+        type="button"
+        (click)="onContinuarConGoogle()"
+        [disabled]="authState.cargando()"
+        class="w-full flex items-center justify-center gap-3 px-5 py-2.5 rounded-lg border border-border-warm bg-surface text-ink font-semibold text-sm shadow-xs hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 transition-colors disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+      >
+        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="#4285F4"
+            d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+          />
+          <path
+            fill="#34A853"
+            d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+          />
+          <path
+            fill="#FBBC05"
+            d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+          />
+          <path
+            fill="#EA4335"
+            d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
+          />
+        </svg>
+        <span>Continuar con Google</span>
+      </button>
+
+      <div class="mt-5 flex items-center justify-center gap-1.5 text-xs text-ink-muted">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+          />
+        </svg>
+        <span>Autenticación segura con Firebase</span>
+      </div>
+    </div>
+
+    <p class="mt-5 text-xs text-ink-muted">Tu información, siempre bajo tu control.</p>
+  </section>
+</main>

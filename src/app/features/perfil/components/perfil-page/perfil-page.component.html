@@ -1,0 +1,523 @@
+<div class="min-h-screen bg-canvas text-ink flex flex-col">
+  @if (authState.usuario(); as usuario) {
+    <app-auth-header
+      [usuario]="usuario"
+      [cargando]="authState.cargando()"
+      [canInstall]="pwaInstall.canInstall()"
+      [notificacionesActivas]="notificacionesActivas()"
+      [modoOscuro]="themeService.modoOscuro()"
+      [rutaActiva]="'perfil'"
+      (instalarApp)="onInstalarApp()"
+      (activarNotificaciones)="onActivarNotificaciones()"
+      (alternarTema)="onCambiarTema(!themeService.modoOscuro())"
+      (cerrarSesion)="onCerrarSesion()"
+    />
+  }
+
+  <main @pageEnter @staggerCards class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-6 anim-card">
+      <div>
+        <span class="block text-[11px] font-semibold uppercase tracking-widest text-ink-muted mb-1">
+          Tu espacio de trabajo / Perfil y ajustes
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          Tu perfil, a tu manera
+        </h1>
+        <p class="text-sm text-ink-muted mt-1">
+          Gestiona tu información y deja tus próximas cotizaciones listas desde el inicio.
+        </p>
+      </div>
+
+      <a
+        routerLink="/cotizador"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border-warm bg-surface text-xs font-semibold text-ink hover:border-accent-primary/50 hover:text-accent-primary transition-colors"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        <span>Volver al Cotizador</span>
+      </a>
+    </div>
+
+    @if (authState.usuario(); as usuario) {
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Barra lateral izquierda (Figma 03) -->
+        <aside class="lg:col-span-4 space-y-4 anim-card">
+          <section class="bg-surface border border-border-warm rounded-xl p-6 shadow-xs text-center">
+            <div class="flex justify-center mb-3">
+              @if (usuario.photoUrl) {
+                <img
+                  [src]="usuario.photoUrl"
+                  [alt]="'Avatar de ' + usuario.nombre"
+                  referrerpolicy="no-referrer"
+                  class="w-20 h-20 rounded-full object-cover border-2 border-border-warm bg-canvas"
+                />
+              } @else {
+                <div
+                  class="w-20 h-20 rounded-full bg-accent-secondary/15 text-accent-secondary border border-accent-secondary/30 flex items-center justify-center text-xl font-bold"
+                >
+                  {{ iniciales() }}
+                </div>
+              }
+            </div>
+
+            <h2 class="text-base font-bold text-ink truncate">{{ usuario.nombre }}</h2>
+            <p class="text-xs text-ink-muted truncate mt-0.5">{{ usuario.correo }}</p>
+
+            <div class="mt-4 flex flex-col items-center gap-2">
+              <span
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-canvas border border-border-warm text-ink-muted"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-accent-secondary"></span>
+                {{
+                  usuario.proveedor === 'google'
+                    ? 'Conectada con Google'
+                    : 'Cuenta con correo y contraseña'
+                }}
+              </span>
+            </div>
+          </section>
+
+          <!-- Tarjeta Ámbar: Tu marca en cada propuesta -->
+          <section class="rounded-xl border border-accent-primary/25 bg-accent-primary/10 p-5">
+            <h3 class="text-xs font-bold text-accent-primary">Tu marca en cada propuesta</h3>
+            <p class="text-xs text-ink-muted mt-1.5 leading-relaxed">
+              Los datos de tu negocio aparecerán en los PDF que compartas con tus clientes.
+            </p>
+          </section>
+
+          <!-- Resumen de actividad -->
+          <section class="bg-surface border border-border-warm rounded-xl p-5 shadow-xs space-y-3">
+            <div class="flex items-center justify-between text-xs gap-2">
+              <span class="text-ink-muted">Cotizaciones</span>
+              <span class="font-bold text-ink tabular-nums">
+                {{ cotizacionesUsuario().length }}
+                {{ cotizacionesUsuario().length === 1 ? 'cotización guardada' : 'cotizaciones guardadas' }}
+              </span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-ink-muted">Monto acumulado</span>
+              <span class="font-bold text-accent-secondary tabular-nums">
+                {{ montoAcumulado() | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+              </span>
+            </div>
+            @if (usuarioDoc(); as docUsuario) {
+              <div class="pt-2 border-t border-border-warm text-[11px] text-ink-muted flex justify-between">
+                <span>Registro:</span>
+                <span class="tabular-nums">{{ docUsuario.creadoEn | date: 'dd/MM/yyyy' }}</span>
+              </div>
+            }
+          </section>
+
+          <div class="px-1 pt-1">
+            <p class="text-[10px] font-semibold uppercase tracking-widest text-ink-muted">
+              Tu información, bajo tu control
+            </p>
+            <p class="text-[11px] text-ink-muted mt-1 leading-relaxed">
+              Solo se mostrarán los datos que elijas incluir en tus cotizaciones.
+            </p>
+          </div>
+        </aside>
+
+        <!-- Formulario Principal (Secciones 01 - 05) -->
+        <form
+          [formGroup]="ajustesForm"
+          (ngSubmit)="onGuardarCambios()"
+          class="lg:col-span-8 space-y-5"
+          novalidate
+        >
+          @if (errorPerfil(); as errorMsg) {
+            <div
+              role="alert"
+              class="rounded-xl border border-danger/25 bg-danger/5 px-4 py-3 text-xs text-danger"
+            >
+              {{ errorMsg }}
+            </div>
+          }
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- 01 Información personal -->
+            <section class="bg-surface border border-border-warm rounded-xl p-5 shadow-xs anim-card">
+              <div class="flex items-center gap-2 mb-1">
+                <span
+                  class="px-2 py-0.5 rounded-md bg-canvas border border-border-warm text-[10px] font-bold text-ink-muted tabular-nums"
+                >
+                  01
+                </span>
+                <h2 class="text-sm font-bold text-ink">Información personal</h2>
+              </div>
+              <p class="text-xs text-ink-muted mb-4">
+                La información asociada a tu cuenta de Cifora.
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="perfil-nombre" class="block text-[11px] font-medium text-ink-muted mb-1">
+                    Nombre completo
+                  </label>
+                  <input
+                    id="perfil-nombre"
+                    type="text"
+                    formControlName="nombre"
+                    class="w-full rounded-lg border border-border-warm bg-surface px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+                  />
+                  @if (ajustesForm.controls.nombre.invalid && ajustesForm.controls.nombre.touched) {
+                    <p class="mt-1 text-[11px] text-danger">Mínimo 2 caracteres.</p>
+                  }
+                </div>
+
+                <div>
+                  <label for="perfil-correo" class="block text-[11px] font-medium text-ink-muted mb-1">
+                    Correo electrónico
+                  </label>
+                  <input
+                    id="perfil-correo"
+                    type="email"
+                    [value]="usuario.correo"
+                    readonly
+                    class="w-full rounded-lg border border-border-warm bg-canvas/80 px-3 py-2 text-xs text-ink-muted cursor-not-allowed"
+                  />
+                </div>
+
+                <div>
+                  <label for="perfil-idioma" class="block text-[11px] font-medium text-ink-muted mb-1">
+                    Idioma
+                  </label>
+                  <select
+                    id="perfil-idioma"
+                    formControlName="idioma"
+                    class="w-full rounded-lg border border-border-warm bg-surface px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent-primary transition"
+                  >
+                    <option value="Español (México)">Español (México)</option>
+                    <option value="Español (España)">Español (España)</option>
+                    <option value="English (US)">English (US)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="perfil-zona" class="block text-[11px] font-medium text-ink-muted mb-1">
+                    Zona horaria
+                  </label>
+                  <select
+                    id="perfil-zona"
+                    formControlName="zonaHoraria"
+                    class="w-full rounded-lg border border-border-warm bg-surface px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent-primary transition"
+                  >
+                    <option value="Ciudad de México (UTC-6)">Ciudad de México (UTC-6)</option>
+                    <option value="Monterrey (UTC-6)">Monterrey (UTC-6)</option>
+                    <option value="Tijuana (UTC-8)">Tijuana (UTC-8)</option>
+                    <option value="Bogotá / Lima (UTC-5)">Bogotá / Lima (UTC-5)</option>
+                    <option value="Madrid (UTC+1)">Madrid (UTC+1)</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <!-- 02 Acceso y seguridad -->
+            <section class="bg-surface border border-border-warm rounded-xl p-5 shadow-xs flex flex-col justify-between anim-card">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span
+                    class="px-2 py-0.5 rounded-md bg-canvas border border-border-warm text-[10px] font-bold text-ink-muted tabular-nums"
+                  >
+                    02
+                  </span>
+                  <h2 class="text-sm font-bold text-ink">Acceso y seguridad</h2>
+                </div>
+                <p class="text-xs text-ink-muted mb-4">
+                  {{
+                    usuario.proveedor === 'google'
+                      ? 'Tu acceso, sin contraseñas.'
+                      : 'Protegido mediante Firebase Authentication.'
+                  }}
+                </p>
+
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-xs font-bold text-ink">
+                    {{ usuario.proveedor === 'google' ? 'Google' : 'Correo y contraseña' }}
+                  </span>
+                  <span class="text-[11px] font-semibold text-accent-secondary">
+                    {{ usuario.proveedor === 'google' ? 'Cuenta vinculada' : 'Sesión activa' }}
+                  </span>
+                </div>
+
+                <p class="text-xs text-ink-muted leading-relaxed">
+                  {{
+                    usuario.proveedor === 'google'
+                      ? 'La autenticación se gestiona con tu cuenta de Google; no necesitas otra contraseña.'
+                      : 'Tu sesión y tus preferencias de cuenta están protegidas y sincronizadas de forma segura.'
+                  }}
+                </p>
+
+                <div class="mt-4 pt-3 border-t border-border-warm flex items-center justify-between gap-3">
+                  <div>
+                    <label for="perfil-timeout" class="block text-xs font-semibold text-ink">
+                      Cierre automático por inactividad
+                    </label>
+                    <p class="text-[11px] text-ink-muted">
+                      Avisa 60 s antes de cerrar la sesión.
+                    </p>
+                  </div>
+                  <select
+                    id="perfil-timeout"
+                    [value]="sessionTimeout.minutosInactividad()"
+                    (change)="onCambiarTimeoutInactividad($event)"
+                    class="rounded-lg border border-border-warm bg-surface px-2.5 py-1.5 text-xs font-medium text-ink focus:outline-none focus:border-accent-primary transition"
+                  >
+                    @for (min of opcionesInactividad; track min) {
+                      <option [value]="min" [selected]="min === sessionTimeout.minutosInactividad()">
+                        {{ min }} min
+                      </option>
+                    }
+                  </select>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-border-warm flex items-center justify-between gap-2">
+                <span class="text-[11px] text-ink-muted">Sesión verificada</span>
+                <a
+                  routerLink="/cotizador"
+                  class="px-3 py-1.5 rounded-lg border border-border-warm bg-canvas text-xs font-semibold text-ink hover:border-accent-primary transition-colors"
+                >
+                  Ir al Cotizador
+                </a>
+              </div>
+            </section>
+
+            <!-- 03 Datos de tu negocio -->
+            <section
+              formGroupName="negocio"
+              class="bg-surface border border-border-warm rounded-xl p-5 shadow-xs anim-card"
+            >
+              <div class="flex items-center gap-2 mb-1">
+                <span
+                  class="px-2 py-0.5 rounded-md bg-canvas border border-border-warm text-[10px] font-bold text-ink-muted tabular-nums"
+                >
+                  03
+                </span>
+                <h2 class="text-sm font-bold text-ink">Datos de tu negocio</h2>
+              </div>
+              <p class="text-xs text-ink-muted mb-4">
+                Así aparecerá tu información en las propuestas que envíes.
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="neg-nombre" class="block text-[11px] font-medium text-ink-muted mb-1">
+                    Nombre comercial
+                  </label>
+                  <input
+                    id="neg-nombre"
+                    type="text"
+                    formControlName="nombreComercial"
+                    placeholder="Ej. Estudio Norte"
+                    class="w-full rounded-lg border border-border-warm bg-surface px-3 py-2 text-xs text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+                  />
+                </div>
+
+                <div>
+                  <label for="neg-correo" class="block text-[11px] font-medium text-ink-muted mb-1">
+                    Correo de contacto
+                  </label>
+                  <input
+                    id="neg-correo"
+                    type="email"
+                    formControlName="correoContacto"
+                    placeholder="ventas@tuempresa.mx"
+                    class="w-full rounded-lg border border-border-warm bg-surface px-3 py-2 text-xs text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+                  />
+                </div>
+
+                <div>
+                  <label for="neg-rfc" class="block text-[11px] font-medium text-ink-muted mb-1">
+                    RFC (opcional)
+                  </label>
+                  <input
+                    id="neg-rfc"
+                    type="text"
+                    formControlName="rfc"
+                    placeholder="Sin configurar"
+                    class="w-full rounded-lg border border-border-warm bg-surface px-3 py-2 text-xs uppercase text-ink placeholder:normal-case placeholder:text-ink-muted/60 focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+                  />
+                </div>
+
+                <div>
+                  <label for="neg-tel" class="block text-[11px] font-medium text-ink-muted mb-1">
+                    Teléfono (opcional)
+                  </label>
+                  <input
+                    id="neg-tel"
+                    type="tel"
+                    formControlName="telefono"
+                    placeholder="Sin configurar"
+                    class="w-full rounded-lg border border-border-warm bg-surface px-3 py-2 text-xs text-ink tabular-nums placeholder:text-ink-muted/60 focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+                  />
+                </div>
+              </div>
+            </section>
+
+            <!-- 04 Preferencias de cotización y Tema -->
+            <section
+              formGroupName="preferencias"
+              class="bg-surface border border-border-warm rounded-xl p-5 shadow-xs anim-card"
+            >
+              <div class="flex items-center gap-2 mb-1">
+                <span
+                  class="px-2 py-0.5 rounded-md bg-canvas border border-border-warm text-[10px] font-bold text-ink-muted tabular-nums"
+                >
+                  04
+                </span>
+                <h2 class="text-sm font-bold text-ink">Preferencias de cotización</h2>
+              </div>
+              <p class="text-xs text-ink-muted mb-4">
+                Tus valores iniciales para cada nueva propuesta.
+              </p>
+
+              <div class="grid grid-cols-2 gap-3 mb-4">
+                <div>
+                  <label for="pref-moneda" class="block text-[11px] font-medium text-ink-muted mb-1">
+                    Moneda
+                  </label>
+                  <select
+                    id="pref-moneda"
+                    formControlName="moneda"
+                    class="w-full rounded-lg border border-border-warm bg-surface px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent-primary transition"
+                  >
+                    <option value="MXN">MXN · Peso mexicano</option>
+                    <option value="USD">USD · Dólar</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="pref-vigencia" class="block text-[11px] font-medium text-ink-muted mb-1">
+                    Vigencia
+                  </label>
+                  <select
+                    id="pref-vigencia"
+                    formControlName="vigenciaDias"
+                    class="w-full rounded-lg border border-border-warm bg-surface px-3 py-2 text-xs text-ink tabular-nums focus:outline-none focus:border-accent-primary transition"
+                  >
+                    <option [value]="15">15 días</option>
+                    <option [value]="30">30 días</option>
+                    <option [value]="60">60 días</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="space-y-3 pt-2 border-t border-border-warm">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <p class="text-xs font-semibold text-ink">Aplicar IVA del 16%</p>
+                    <p class="text-[11px] text-ink-muted">Podrás ajustarlo en cada cotización.</p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-label="Aplicar IVA del 16% por defecto"
+                    [attr.aria-checked]="ajustesForm.controls.preferencias.controls.aplicarIvaDefault.value"
+                    (click)="toggleIvaDefault()"
+                    class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer"
+                    [class.bg-accent-secondary]="ajustesForm.controls.preferencias.controls.aplicarIvaDefault.value"
+                    [class.bg-border-warm]="!ajustesForm.controls.preferencias.controls.aplicarIvaDefault.value"
+                  >
+                    <span
+                      class="inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform"
+                      [class.translate-x-4]="ajustesForm.controls.preferencias.controls.aplicarIvaDefault.value"
+                      [class.translate-x-1]="!ajustesForm.controls.preferencias.controls.aplicarIvaDefault.value"
+                    ></span>
+                  </button>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 pt-2 border-t border-border-warm/60">
+                  <div>
+                    <p class="text-xs font-semibold text-ink">Modo Oscuro</p>
+                    <p class="text-[11px] text-ink-muted">Cambia la apariencia de toda la aplicación.</p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-label="Cambiar a Modo Oscuro"
+                    [attr.aria-checked]="themeService.modoOscuro()"
+                    (click)="onCambiarTema(!themeService.modoOscuro())"
+                    class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer"
+                    [class.bg-accent-primary]="themeService.modoOscuro()"
+                    [class.bg-border-warm]="!themeService.modoOscuro()"
+                  >
+                    <span
+                      class="inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform"
+                      [class.translate-x-4]="themeService.modoOscuro()"
+                      [class.translate-x-1]="!themeService.modoOscuro()"
+                    ></span>
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- 05 Notificaciones -->
+          <section class="bg-surface border border-border-warm rounded-xl p-5 shadow-xs anim-card">
+            <div class="flex items-center gap-2 mb-4">
+              <span
+                class="px-2 py-0.5 rounded-md bg-canvas border border-border-warm text-[10px] font-bold text-ink-muted tabular-nums"
+              >
+                05
+              </span>
+              <h2 class="text-sm font-bold text-ink">Notificaciones</h2>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <p class="text-xs font-semibold text-ink">Actividad de tu cuenta</p>
+                <p class="text-[11px] text-ink-muted">
+                  Avisos al guardar cotizaciones y descargar PDFs.
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-label="Activar o desactivar notificaciones de actividad"
+                [attr.aria-checked]="notificacionesActivas()"
+                (click)="onActivarNotificaciones()"
+                class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer"
+                [class.bg-accent-secondary]="notificacionesActivas()"
+                [class.bg-border-warm]="!notificacionesActivas()"
+              >
+                <span
+                  class="inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform duration-300 ease-out"
+                  [class.translate-x-4]="notificacionesActivas()"
+                  [class.translate-x-1]="!notificacionesActivas()"
+                ></span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Barra inferior Descartar / Guardar cambios -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 anim-card">
+            <span class="text-xs text-ink-muted">
+              Los cambios se aplicarán a nuevas cotizaciones.
+            </span>
+
+            <div class="flex items-center gap-3">
+              <button
+                type="button"
+                (click)="onDescartar()"
+                [disabled]="guardandoPerfil() || ajustesForm.pristine"
+                class="px-4 py-2 rounded-lg border border-border-warm bg-surface text-xs font-semibold text-ink hover:bg-canvas transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                Descartar
+              </button>
+
+              <button
+                type="submit"
+                [disabled]="guardandoPerfil() || ajustesForm.pristine"
+                class="px-5 py-2 rounded-lg bg-accent-primary hover:bg-accent-primary-hover text-white text-xs font-semibold shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {{ guardandoPerfil() ? 'Guardando...' : 'Guardar cambios' }}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    }
+  </main>
+</div>

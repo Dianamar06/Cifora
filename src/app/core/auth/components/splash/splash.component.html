@@ -1,0 +1,85 @@
+<div
+  class="fixed inset-0 z-50 bg-[#1C1917] text-white flex flex-col items-center justify-between px-6 py-10 overflow-hidden select-none"
+  role="status"
+  aria-live="polite"
+  aria-label="Preparando tu espacio en Cifora"
+>
+  <!-- Tarjeta flotante izquierda (decorativa) -->
+  <div
+    class="pointer-events-none hidden lg:block absolute left-10 xl:left-20 top-1/2 w-64 rounded-2xl border border-accent-primary/20 bg-[#231F1C]/80 p-5 shadow-2xl opacity-85 cifora-float-left"
+    aria-hidden="true"
+  >
+    <span class="block text-[9px] font-semibold uppercase tracking-widest text-accent-primary">
+      Cotización
+    </span>
+    <span class="block text-[10px] text-[#78716C] tabular-nums mt-0.5">COT-2026-042</span>
+    <p class="text-base font-bold text-[#D6D3D1] mt-3">Estudio Norte</p>
+    <p class="text-[11px] text-[#78716C]">Consultoría estratégica</p>
+    <div class="mt-4 pt-3 border-t border-white/10 flex justify-between text-[11px] text-[#A8A29E]">
+      <span>Estrategia y consultoría</span>
+      <span class="tabular-nums">$32,000.00</span>
+    </div>
+    <div class="mt-3 pt-3 border-t border-white/10 flex items-baseline justify-between">
+      <span class="text-[10px] uppercase tracking-wider text-[#78716C]">Total MXN</span>
+      <span class="text-base font-bold text-accent-primary tabular-nums">$37,120.00</span>
+    </div>
+  </div>
+
+  <!-- Tarjeta flotante derecha (decorativa) -->
+  <div
+    class="pointer-events-none hidden lg:block absolute right-10 xl:right-20 top-1/2 w-64 rounded-2xl border border-accent-primary/20 bg-[#231F1C]/80 p-5 shadow-2xl opacity-85 cifora-float-right"
+    aria-hidden="true"
+  >
+    <span class="block text-[9px] font-semibold uppercase tracking-widest text-accent-primary">
+      Una propuesta. Todo en orden.
+    </span>
+    <p class="text-base font-bold text-[#D6D3D1] mt-2">Resumen financiero</p>
+    <p class="text-[10px] text-[#78716C] tabular-nums">COT-2026-042 · Estudio Norte</p>
+    <div class="mt-4 pt-3 border-t border-white/10 space-y-1.5 text-[11px] text-[#A8A29E]">
+      <div class="flex justify-between">
+        <span>Subtotal</span>
+        <span class="tabular-nums">$32,000.00</span>
+      </div>
+      <div class="flex justify-between">
+        <span>IVA (16%)</span>
+        <span class="tabular-nums">$5,120.00</span>
+      </div>
+    </div>
+    <div class="mt-3 pt-3 border-t border-white/10 flex items-baseline justify-between">
+      <span class="text-[11px] text-[#A8A29E]">Total MXN</span>
+      <span class="text-lg font-bold text-accent-primary tabular-nums">$37,120.00</span>
+    </div>
+  </div>
+
+  <div></div>
+
+  <!-- Centro: Logo cifora + Tagline + Barra de progreso -->
+  <div class="relative z-10 flex flex-col items-center text-center cifora-logo-reveal">
+    <div class="flex items-center gap-3.5 mb-4">
+      <div class="relative flex items-center justify-center">
+        <div
+          class="absolute -inset-3 rounded-full bg-accent-primary/20 blur-lg animate-pulse"
+          aria-hidden="true"
+        ></div>
+        <app-cifora-logo svgClass="relative w-12 h-12 text-accent-primary" />
+      </div>
+      <span class="text-4xl font-bold tracking-tight text-white">Cifora</span>
+    </div>
+
+    <p class="text-sm sm:text-base text-[#D6D3D1] font-medium">
+      Cotizaciones que cierran tratos
+    </p>
+
+    <div class="mt-12 w-36 flex flex-col items-center gap-2.5">
+      <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden relative">
+        <div class="h-full w-2/5 rounded-full bg-accent-primary cifora-progress-sweep"></div>
+      </div>
+      <span class="text-[11px] text-[#78716C]">Preparando tu espacio...</span>
+    </div>
+  </div>
+
+  <!-- Pie de página -->
+  <p class="relative z-10 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#78716C]">
+    Menos administración. Más negocio.
+  </p>
+</div>

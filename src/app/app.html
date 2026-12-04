@@ -1,0 +1,8 @@
+@if (mostrarSplash()) {
+  <app-splash @splashFadeOut />
+}
+<div [@routeTransition]="getRouteAnimationData()" class="min-h-screen">
+  <router-outlet />
+</div>
+<app-notificacion-toast />
+<app-session-timeout-modal />

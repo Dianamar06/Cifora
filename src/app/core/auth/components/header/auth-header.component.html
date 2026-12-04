@@ -1,0 +1,173 @@
+<header class="bg-surface border-b border-border-warm sticky top-0 z-20 transition-colors">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <a
+      routerLink="/cotizador"
+      class="flex items-center gap-3 min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary rounded-lg"
+    >
+      <app-cifora-logo svgClass="w-8 h-8 text-ink shrink-0" />
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="text-base font-bold tracking-tight text-ink">Cifora</span>
+        <span class="hidden sm:inline-block h-4 w-px bg-border-warm" aria-hidden="true"></span>
+        <span class="hidden sm:inline text-xs font-medium text-ink-muted truncate">
+          Cotizador Ejecutivo
+        </span>
+      </div>
+    </a>
+
+    <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+      @if (canInstall()) {
+        <button
+          type="button"
+          (click)="instalarApp.emit()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-accent-primary/35 bg-accent-primary/10 text-xs font-semibold text-accent-primary hover:bg-accent-primary hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+            />
+          </svg>
+          <span class="hidden sm:inline">Instalar App</span>
+        </button>
+      }
+
+      <!-- Botón Modo Claro / Oscuro -->
+      <button
+        type="button"
+        (click)="alternarTema.emit()"
+        [attr.aria-pressed]="modoOscuro()"
+        [attr.aria-label]="modoOscuro() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+        [title]="modoOscuro() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+        class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border-warm bg-surface text-ink-muted hover:text-ink hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary transition-colors cursor-pointer"
+      >
+        @if (modoOscuro()) {
+          <svg class="w-4 h-4 text-accent-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+            />
+          </svg>
+        } @else {
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+            />
+          </svg>
+        }
+      </button>
+
+      <!-- Botón Campana Notificaciones -->
+      <button
+        type="button"
+        (click)="activarNotificaciones.emit()"
+        [attr.aria-pressed]="notificacionesActivas()"
+        [attr.aria-label]="
+          notificacionesActivas()
+            ? 'Notificaciones activas, clic para desactivar'
+            : 'Notificaciones desactivadas, clic para activar'
+        "
+        [title]="
+          notificacionesActivas()
+            ? 'Notificaciones activas (clic para desactivar)'
+            : 'Notificaciones desactivadas (clic para activar)'
+        "
+        class="relative inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg border text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary cursor-pointer"
+        [class.border-accent-secondary/40]="notificacionesActivas()"
+        [class.bg-accent-secondary/10]="notificacionesActivas()"
+        [class.text-accent-secondary]="notificacionesActivas()"
+        [class.border-border-warm]="!notificacionesActivas()"
+        [class.bg-surface]="!notificacionesActivas()"
+        [class.text-ink-muted]="!notificacionesActivas()"
+        [class.hover:text-ink]="!notificacionesActivas()"
+        [class.hover:bg-canvas]="!notificacionesActivas()"
+      >
+        @if (notificacionesActivas()) {
+          <svg
+            class="w-4 h-4 shrink-0 cifora-bell-swing"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 2a7 7 0 00-7 7v3.586l-.707.707A1 1 0 005 15h14a1 1 0 00.707-1.707L19 12.586V9a7 7 0 00-7-7zm-3 15a3 3 0 006 0H9z"
+            />
+          </svg>
+          <span class="hidden sm:inline">Activas</span>
+          <span
+            class="w-1.5 h-1.5 rounded-full bg-accent-secondary animate-pulse"
+            aria-hidden="true"
+          ></span>
+        } @else {
+          <svg
+            class="w-4 h-4 shrink-0 text-[#78716C]"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9M3 3l18 18"
+            />
+          </svg>
+          <span class="hidden sm:inline">Desactivadas</span>
+        }
+      </button>
+
+      <!-- Acceso a Mi Perfil -->
+      <a
+        routerLink="/perfil"
+        title="Ver mi perfil"
+        class="flex items-center gap-2 px-2 py-1 rounded-lg border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+        [class.border-accent-primary/40]="rutaActiva() === 'perfil'"
+        [class.bg-accent-primary/10]="rutaActiva() === 'perfil'"
+        [class.border-transparent]="rutaActiva() !== 'perfil'"
+        [class.hover:bg-canvas]="rutaActiva() !== 'perfil'"
+      >
+        @if (usuario().photoUrl && !avatarFallido()) {
+          <img
+            [src]="usuario().photoUrl!"
+            [alt]="'Avatar de ' + usuario().nombre"
+            (error)="onAvatarError()"
+            referrerpolicy="no-referrer"
+            class="w-8 h-8 rounded-full object-cover border border-border-warm bg-canvas"
+          />
+        } @else {
+          <div
+            class="w-8 h-8 rounded-full bg-accent-secondary/15 text-accent-secondary border border-accent-secondary/25 flex items-center justify-center text-xs font-bold"
+            aria-hidden="true"
+          >
+            {{ iniciales() }}
+          </div>
+        }
+
+        <div class="hidden md:flex flex-col text-left leading-tight">
+          <span class="text-xs font-semibold text-ink">{{ usuario().nombre }}</span>
+          <span class="text-[11px] text-ink-muted">{{ usuario().correo }}</span>
+        </div>
+      </a>
+
+      <button
+        type="button"
+        (click)="cerrarSesion.emit()"
+        [disabled]="cargando()"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-warm bg-surface text-xs font-medium text-ink hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary transition-colors disabled:opacity-50 cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+          />
+        </svg>
+        <span class="hidden sm:inline">Cerrar sesión</span>
+      </button>
+    </div>
+  </div>
+</header>

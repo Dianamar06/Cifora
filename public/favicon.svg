@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="ciforaDocGrad" x1="88" y1="48" x2="368" y2="464" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBBF24" />
+      <stop offset="50%" stop-color="#D97706" />
+      <stop offset="100%" stop-color="#B45309" />
+    </linearGradient>
+    <linearGradient id="ciforaFoldGrad" x1="268" y1="48" x2="368" y2="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7" />
+      <stop offset="100%" stop-color="#FCD34D" />
+    </linearGradient>
+    <linearGradient id="ciforaSealGrad" x1="296" y1="308" x2="440" y2="452" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2DD4BF" />
+      <stop offset="100%" stop-color="#0D9488" />
+    </linearGradient>
+  </defs>
+
+  <!-- Silueta minimalista del documento sin fondo -->
+  <path
+    d="M88 96C88 69.49 109.49 48 136 48H268L368 148V416C368 442.51 346.51 464 320 464H136C109.49 464 88 442.51 88 416V96Z"
+    fill="url(#ciforaDocGrad)"
+  />
+
+  <!-- Esquina doblada dorada -->
+  <path
+    d="M268 48L368 148H304C284.118 148 268 131.882 268 112V48Z"
+    fill="url(#ciforaFoldGrad)"
+  />
+
+  <!-- Líneas minimalistas de propuesta -->
+  <rect x="136" y="196" width="168" height="24" rx="12" fill="#FAF9F6" />
+  <rect x="136" y="248" width="124" height="22" rx="11" fill="#FAF9F6" fill-opacity="0.88" />
+  <rect x="136" y="300" width="96" height="22" rx="11" fill="#FAF9F6" fill-opacity="0.72" />
+
+  <!-- Sello esmeralda elegante -->
+  <circle cx="368" cy="380" r="84" fill="url(#ciforaSealGrad)" stroke="#FAF9F6" stroke-width="14" />
+  <path
+    d="M332 382L357 407L408 354"
+    stroke="#FAF9F6"
+    stroke-width="20"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

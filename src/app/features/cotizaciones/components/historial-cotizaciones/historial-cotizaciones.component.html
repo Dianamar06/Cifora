@@ -1,0 +1,316 @@
+<section
+  class="bg-surface border border-border-warm rounded-xl p-6 shadow-xs"
+  aria-labelledby="historial-section-title"
+>
+  <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-border-warm">
+    <div class="flex items-center gap-2.5">
+      <span
+        class="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-canvas border border-border-warm text-[11px] font-bold text-ink-muted tabular-nums"
+      >
+        03
+      </span>
+      <h2 id="historial-section-title" class="text-sm font-bold text-ink">
+        Historial de Cotizaciones
+      </h2>
+    </div>
+
+    <div
+      class="inline-flex items-center rounded-lg bg-canvas border border-border-warm p-1 gap-1"
+      role="tablist"
+      aria-label="Filtrar historial de cotizaciones"
+    >
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="vistaActual() === 'activas'"
+        (click)="seleccionarVista('activas')"
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer tabular-nums"
+        [class.bg-surface]="vistaActual() === 'activas'"
+        [class.text-ink]="vistaActual() === 'activas'"
+        [class.shadow-xs]="vistaActual() === 'activas'"
+        [class.text-ink-muted]="vistaActual() !== 'activas'"
+      >
+        <span class="w-1.5 h-1.5 rounded-full bg-accent-secondary"></span>
+        <span>Guardadas ({{ cotizaciones().length }})</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="vistaActual() === 'papelera'"
+        (click)="seleccionarVista('papelera')"
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer tabular-nums"
+        [class.bg-surface]="vistaActual() === 'papelera'"
+        [class.text-ink]="vistaActual() === 'papelera'"
+        [class.shadow-xs]="vistaActual() === 'papelera'"
+        [class.text-ink-muted]="vistaActual() !== 'papelera'"
+      >
+        <svg class="w-3.5 h-3.5 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+          />
+        </svg>
+        <span>Papelera ({{ papelera().length }})</span>
+      </button>
+    </div>
+  </div>
+
+  @if (ultimaEliminada(); as reciente) {
+    <div
+      role="status"
+      class="mb-4 rounded-xl border border-accent-primary/30 bg-accent-primary/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+    >
+      <p class="text-xs text-ink">
+        Se movió <span class="font-bold">{{ reciente.folio }}</span>
+        ({{ reciente.cliente.razonSocial }}) a la papelera.
+      </p>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          (click)="restaurarCotizacion.emit(reciente)"
+          [disabled]="restaurandoId() === reciente.id"
+          class="px-3 py-1 rounded-lg bg-accent-secondary text-white text-xs font-semibold hover:bg-accent-secondary-hover transition-colors disabled:opacity-50 cursor-pointer"
+        >
+          {{ restaurandoId() === reciente.id ? 'Recuperando...' : 'Recuperar' }}
+        </button>
+        <button
+          type="button"
+          (click)="descartarReciente.emit()"
+          class="text-xs font-semibold text-ink-muted hover:text-ink px-1.5 py-1 cursor-pointer"
+        >
+          Cerrar
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (errorHistorial(); as errorMsg) {
+    <div
+      role="alert"
+      class="rounded-xl border border-danger/25 bg-danger/5 px-4 py-3 text-xs text-danger"
+    >
+      {{ errorMsg }}
+    </div>
+  } @else if (vistaActual() === 'activas') {
+    @if (cotizaciones().length === 0) {
+      <div class="rounded-xl border border-dashed border-border-warm bg-canvas/70 px-6 py-8 text-center">
+        <p class="text-sm font-semibold text-ink">Aún no hay cotizaciones guardadas</p>
+        <p class="mt-1 text-xs text-ink-muted">
+          Completa el formulario y presiona <span class="font-semibold text-accent-secondary">Guardar Cotización</span> para almacenarla en tu historial.
+        </p>
+      </div>
+    } @else {
+      <ul class="space-y-3">
+        @for (cot of cotizaciones(); track cot.id ?? cot.folio) {
+          <li
+            [@tirarCotizacion]="estadoTirar(cot.id)"
+            (@tirarCotizacion.done)="onTirarCotizacionDone($event, cot.id, 'activas')"
+            class="relative overflow-hidden rounded-xl"
+          >
+            <!-- Fondo revelado al deslizar en móvil o navegador -->
+            <div
+              class="absolute inset-0 rounded-xl bg-danger text-white flex items-center justify-between px-5 pointer-events-none select-none"
+              aria-hidden="true"
+            >
+              <div class="flex items-center gap-2 text-xs font-bold">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                  />
+                </svg>
+                <span>Soltar para eliminar</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs font-bold">
+                <span>Soltar para eliminar</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Tarjeta deslizable y animada al reutilizar -->
+            <div
+              [@reutilizarTarjeta]="estadoReutilizar(cot)"
+              [appDeslizarEliminar]="!!cot.id && eliminandoId() !== cot.id && estadoTirar(cot.id) === 'idle'"
+              (deslizarEliminar)="onDeslizarEliminar(cot.id)"
+              [class.cursor-grab]="!!cot.id && eliminandoId() !== cot.id"
+              [class.active:cursor-grabbing]="!!cot.id && eliminandoId() !== cot.id"
+              class="relative rounded-xl border border-border-warm bg-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-accent-primary/40 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-300"
+            >
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold text-ink tabular-nums">{{ cot.folio }}</span>
+                  <span
+                    class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-accent-secondary/10 text-accent-secondary tabular-nums"
+                  >
+                    IVA {{ cot.tasaIva === 0.16 ? '16%' : '0%' }}
+                  </span>
+                  <span class="text-xs text-ink-muted tabular-nums">
+                    {{ cot.conceptos.length }} {{ cot.conceptos.length === 1 ? 'concepto' : 'conceptos' }}
+                  </span>
+                </div>
+
+                <p class="text-sm font-semibold text-ink truncate">
+                  {{ cot.cliente.razonSocial }}
+                </p>
+
+                <p class="text-xs text-ink-muted flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                  <span>RFC: {{ cot.cliente.rfc.toUpperCase() }}</span>
+                  <span class="tabular-nums">Emisión: {{ cot.cliente.fechaEmision }}</span>
+                  @if (cot.creadoEn) {
+                    <span class="tabular-nums">
+                      Guardada: {{ cot.creadoEn | date: 'dd/MM/yyyy HH:mm' }}
+                    </span>
+                  }
+                </p>
+              </div>
+
+              <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+                <span class="text-base font-extrabold text-ink tabular-nums">
+                  {{ cot.totales.total | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+                </span>
+
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    (click)="onReutilizarCotizacion(cot)"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent-secondary/10 border border-accent-secondary/35 text-xs font-semibold text-accent-secondary hover:bg-accent-secondary hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-secondary transition-colors cursor-pointer"
+                  >
+                    <svg
+                      class="w-3.5 h-3.5"
+                      [class.cifora-spin-360]="estaReutilizando(cot)"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                      />
+                    </svg>
+                    <span>Cargar / Reutilizar</span>
+                  </button>
+
+                  @if (cot.id; as cotId) {
+                    <button
+                      type="button"
+                      (click)="onIniciarTirar(cotId)"
+                      [disabled]="eliminandoId() === cotId || estadoTirar(cotId) === 'tirando'"
+                      [attr.aria-label]="'Eliminar cotización ' + cot.folio"
+                      class="inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg border border-danger/25 text-xs font-semibold text-danger hover:bg-danger hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary transition-colors disabled:opacity-50 cursor-pointer"
+                    >
+                      {{ eliminandoId() === cotId || estadoTirar(cotId) === 'tirando' ? 'Tirando...' : 'Eliminar' }}
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+      <p class="mt-3 text-[11px] text-ink-muted">
+        Desliza una cotización hacia un lado (o arrástrala en el navegador) para enviarla a la papelera y poder recuperarla después.
+      </p>
+    }
+  } @else {
+    @if (papelera().length === 0) {
+      <div class="rounded-xl border border-dashed border-border-warm bg-canvas/70 px-6 py-8 text-center">
+        <p class="text-sm font-semibold text-ink">La papelera está vacía</p>
+        <p class="mt-1 text-xs text-ink-muted">
+          Las cotizaciones que elimines aparecerán aquí para que puedas recuperarlas cuando quieras.
+        </p>
+      </div>
+    } @else {
+      <ul class="space-y-3">
+        @for (cot of papelera(); track cot.id ?? cot.folio) {
+          <li
+            [@tirarCotizacion]="estadoTirar(cot.id)"
+            (@tirarCotizacion.done)="onTirarCotizacionDone($event, cot.id, 'papelera')"
+            class="relative overflow-hidden rounded-xl"
+          >
+            <div
+              class="absolute inset-0 rounded-xl bg-danger text-white flex items-center justify-between px-5 pointer-events-none select-none"
+              aria-hidden="true"
+            >
+              <span class="text-xs font-bold">Soltar para borrar definitivamente</span>
+              <span class="text-xs font-bold">Soltar para borrar definitivamente</span>
+            </div>
+
+            <div
+              [appDeslizarEliminar]="!!cot.id && eliminandoId() !== cot.id && estadoTirar(cot.id) === 'idle'"
+              (deslizarEliminar)="onDeslizarEliminarDefinitivo(cot.id)"
+              [class.cursor-grab]="!!cot.id && eliminandoId() !== cot.id"
+              [class.active:cursor-grabbing]="!!cot.id && eliminandoId() !== cot.id"
+              class="relative rounded-xl border border-border-warm bg-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-accent-secondary/40 transition-all duration-300"
+            >
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold text-ink tabular-nums">{{ cot.folio }}</span>
+                  <span
+                    class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-danger/10 text-danger"
+                  >
+                    En papelera
+                  </span>
+                </div>
+
+                <p class="text-sm font-semibold text-ink truncate">
+                  {{ cot.cliente.razonSocial }}
+                </p>
+
+                <p class="text-xs text-ink-muted flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                  <span>RFC: {{ cot.cliente.rfc.toUpperCase() }}</span>
+                  @if (cot.eliminadaEn) {
+                    <span class="tabular-nums">
+                      Eliminada: {{ cot.eliminadaEn | date: 'dd/MM/yyyy HH:mm' }}
+                    </span>
+                  }
+                </p>
+              </div>
+
+              <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+                <span class="text-base font-extrabold text-ink tabular-nums">
+                  {{ cot.totales.total | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+                </span>
+
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    (click)="restaurarCotizacion.emit(cot)"
+                    [disabled]="restaurandoId() === cot.id"
+                    [attr.aria-label]="'Recuperar cotización ' + cot.folio"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-accent-secondary/10 border border-accent-secondary/30 text-xs font-semibold text-accent-secondary hover:bg-accent-secondary hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary transition-colors disabled:opacity-50 cursor-pointer"
+                  >
+                    {{ restaurandoId() === cot.id ? 'Recuperando...' : 'Recuperar' }}
+                  </button>
+
+                  @if (cot.id; as cotId) {
+                    <button
+                      type="button"
+                      (click)="onIniciarTirar(cotId)"
+                      [disabled]="eliminandoId() === cotId || estadoTirar(cotId) === 'tirando'"
+                      [attr.aria-label]="'Eliminar definitivamente ' + cot.folio"
+                      class="inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg border border-danger/25 text-xs font-semibold text-danger hover:bg-danger hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary transition-colors disabled:opacity-50 cursor-pointer"
+                    >
+                      {{ eliminandoId() === cotId || estadoTirar(cotId) === 'tirando' ? 'Borrando...' : 'Borrar' }}
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

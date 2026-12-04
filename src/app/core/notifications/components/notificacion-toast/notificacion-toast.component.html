@@ -1,0 +1,53 @@
+@if (toastService.toastActual(); as toast) {
+  <div
+    @toastEmergente
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 w-[calc(100vw-2.5rem)] max-w-sm bg-surface border border-border-warm rounded-xl shadow-lg p-4 flex items-start gap-3"
+  >
+    <div
+      class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+      [class.bg-accent-secondary/15]="toast.tipo === 'exito'"
+      [class.text-accent-secondary]="toast.tipo === 'exito'"
+      [class.bg-accent-primary/15]="toast.tipo === 'info'"
+      [class.text-accent-primary]="toast.tipo === 'info'"
+      [class.bg-danger/10]="toast.tipo === 'alerta'"
+      [class.text-danger]="toast.tipo === 'alerta'"
+      aria-hidden="true"
+    >
+      @if (toast.tipo === 'alerta') {
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18.5h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z"
+          />
+        </svg>
+      } @else {
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+          />
+        </svg>
+      }
+    </div>
+
+    <div class="flex-1 min-w-0">
+      <p class="text-sm font-bold text-ink leading-snug">{{ toast.titulo }}</p>
+      <p class="text-xs text-ink-muted mt-0.5 leading-relaxed">{{ toast.cuerpo }}</p>
+    </div>
+
+    <button
+      type="button"
+      (click)="toastService.cerrar()"
+      aria-label="Cerrar notificación"
+      class="text-ink-muted hover:text-ink p-1 rounded-md transition-colors cursor-pointer"
+    >
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+}

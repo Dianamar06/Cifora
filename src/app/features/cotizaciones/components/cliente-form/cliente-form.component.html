@@ -1,0 +1,85 @@
+<section
+  [formGroup]="clienteGroup"
+  [appFormAmberOrbit]="clienteGroup"
+  [@reutilizarEnEditor]="reutilizadaTrigger()"
+  class="bg-surface border border-border-warm rounded-xl p-6 shadow-xs"
+  aria-labelledby="cliente-section-title"
+>
+  <div class="flex items-center gap-2.5 pb-4 mb-5 border-b border-border-warm">
+    <span
+      class="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-canvas border border-border-warm text-[11px] font-bold text-ink-muted tabular-nums"
+    >
+      01
+    </span>
+    <h2 id="cliente-section-title" class="text-sm font-bold text-ink">Datos del Cliente</h2>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div>
+      <label for="razonSocial" class="block text-xs font-medium text-ink-muted mb-1.5">
+        Razón Social <span class="text-danger">*</span>
+      </label>
+      <input
+        id="razonSocial"
+        type="text"
+        formControlName="razonSocial"
+        placeholder="Ej. Estudio Norte S.A. de C.V."
+        class="w-full rounded-lg border border-border-warm bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+        [class.border-danger]="esInvalido('razonSocial')"
+      />
+      @if (esInvalido('razonSocial')) {
+        <p class="mt-1 text-xs text-danger">Ingresa la razón social o nombre del cliente (mínimo 2 caracteres).</p>
+      }
+    </div>
+
+    <div>
+      <label for="rfc" class="block text-xs font-medium text-ink-muted mb-1.5">
+        RFC / Tax ID <span class="text-danger">*</span>
+      </label>
+      <input
+        id="rfc"
+        type="text"
+        formControlName="rfc"
+        placeholder="Ej. ENO210315KQ7"
+        class="w-full rounded-lg border border-border-warm bg-surface px-3.5 py-2 text-sm uppercase text-ink placeholder:normal-case placeholder:text-ink-muted/60 focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+        [class.border-danger]="esInvalido('rfc')"
+      />
+      @if (esInvalido('rfc')) {
+        <p class="mt-1 text-xs text-danger">Ingresa un RFC o Tax ID válido (9 a 18 caracteres alfanuméricos).</p>
+      }
+    </div>
+
+    <div>
+      <label for="correo" class="block text-xs font-medium text-ink-muted mb-1.5">
+        Correo <span class="text-danger">*</span>
+      </label>
+      <input
+        id="correo"
+        type="email"
+        formControlName="correo"
+        placeholder="hola@estudionorte.mx"
+        class="w-full rounded-lg border border-border-warm bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+        [class.border-danger]="esInvalido('correo')"
+      />
+      @if (esInvalido('correo')) {
+        <p class="mt-1 text-xs text-danger">Ingresa un correo electrónico válido.</p>
+      }
+    </div>
+
+    <div>
+      <label for="fechaEmision" class="block text-xs font-medium text-ink-muted mb-1.5">
+        Fecha <span class="text-danger">*</span>
+      </label>
+      <input
+        id="fechaEmision"
+        type="date"
+        formControlName="fechaEmision"
+        class="w-full rounded-lg border border-border-warm bg-surface px-3.5 py-2 text-sm text-ink tabular-nums focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/20 transition"
+        [class.border-danger]="esInvalido('fechaEmision')"
+      />
+      @if (esInvalido('fechaEmision')) {
+        <p class="mt-1 text-xs text-danger">Selecciona la fecha de emisión.</p>
+      }
+    </div>
+  </div>
+</section>
